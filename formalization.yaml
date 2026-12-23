@@ -1,0 +1,37 @@
+schema_version: "1.0"
+project: "erdos-142-seven-frontier-pillars"
+version: "1.0.0"
+author:
+  name: "Alexander Stephen Donahue"
+  orcid: "0009-0006-8168-9648"
+  affiliation: "Independent Researcher, Spokane, WA, USA"
+  email: "0_0@0thernes.art"
+repository: "https://github.com/0thernes/erdos-142-seven-frontier-pillars"
+license_code: "Apache-2.0"
+license_docs: "CC-BY-4.0"
+lean:
+  toolchain: "leanprover/lean4:v4.36.0"
+  mathlib_dependency: false
+  auto_implicit: false
+  warning_as_error: true
+  default_targets:
+    - "SevenPillars"
+    - "VerifyAxioms"
+    - "Solution"
+  challenge_module: "Challenge"
+  solution_module: "Solution"
+  allowed_axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  forbid_sorry: true
+  forbid_admit: true
+  forbid_native_decide: true
+  forbid_custom_axioms: true
+  leanchecker_fresh_targets:
+    - "SevenPillars"
+    - "Solution"
+epistemic_scope:
+  grand_problem_erdos_142_solved: false
+  peer_reviewed: false
+  ai_assistance_disclosed: true

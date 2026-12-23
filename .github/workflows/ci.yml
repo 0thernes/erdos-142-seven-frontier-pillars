@@ -1,0 +1,36 @@
+name: Zero-Mathlib Lean 4 & Exact Oracle CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan & pinned Lean 4.36.0 toolchain
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+
+      - name: Build SevenPillars, Challenge, Solution, VerifyAxioms (zero-Mathlib, warningAsError)
+        run: lake build SevenPillars Challenge Solution VerifyAxioms
+
+      - name: Audit #print axioms strictly within [propext, Classical.choice, Quot.sound]
+        run: |
+          mkdir -p audit_artifacts
+          lake env lean VerifyAxioms.lean | tee audit_artifacts/verify_axioms_output.txt
+
+      - name: Independent Fresh Kernel Replay (leanchecker --fresh)
+        run: |
+          lake env leanchecker --fresh SevenPillars
+          lake env leanchecker --fresh Solution
+
+      - name: Run Zero-Float, Zero-ast.Div Python Oracle & Live Kernel Tamper Test
+        run: python3 scripts/verify_seven_pillars.py

@@ -1,0 +1,11 @@
+.lake/
+build/
+paper/build/
+__pycache__/
+*.pyc
+*.aux
+*.log
+*.bbl
+*.blg
+*.out
+*.toc

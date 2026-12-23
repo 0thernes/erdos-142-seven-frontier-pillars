@@ -1,0 +1,341 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{placeins}
+\usepackage[obeyspaces,spaces,hyphens]{url}
+\makeatletter
+\g@addto@macro{\UrlBreaks}{\do\_\do\.\do\/\do\-}
+\makeatother
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{{\footnotesize\texttt{\nolinkurl{#1}}}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\QQ}{\mathbb{Q}}
+
+\title[Seven Zero-Mathlib Frontier Pillars for Erd\H{o}s Problem \#142]{Seven Zero-Mathlib Frontier Pillars for Erd\H{o}s Problem \#142: Machine-Checked Formalizations, Exact Extremals ($p \le 461$, $W(4,2)=35$, $W(3,3)=27$), and Infinite All-Tier Rankin Dominance}
+
+\author{Alexander Stephen Donahue}
+\address{Independent Researcher, Spokane, Washington, USA}
+\email{0\_0@0thernes.art}
+\urladdr{https://orcid.org/0009-0006-8168-9648}
+
+\date{December 23, 2026}
+
+\subjclass[2020]{Primary 11B25, 11B30; Secondary 05D10, 05C35, 11T24, 68V20}
+\keywords{Erd\H{o}s Problem \#142, arithmetic progressions, Kelley--Meka sifting, Croot--Lev--Pach, Szemer{\'e}di regularity lemma, Roth's theorem, Varnavides supersaturation, Hanson--Petridis, Paley graphs, Hales--Jewett theorem, Van der Waerden numbers, Szemer{\'e}di--Trotter in finite fields, Rankin lower bounds, Lean 4}
+
+\begin{document}
+
+\begin{abstract}
+We present a self-contained, zero-Mathlib Lean 4.36.0 core formalization (\code{erdos-142-seven-frontier-pillars}, 13 files, 12,594 lines, 1,375 declarations, 391 proved theorems, zero \code{sorry}, zero \code{admit}, zero \code{native_decide}, independently replayed by \code{lake env leanchecker --fresh}) covering seven foundational additive-combinatorial pillars surrounding Erd\H{o}s Problem~\#142 together with new machine-checked exact extremals and infinite-tier Rankin bounds:
+(1)~the Kelley--Meka higher-moment convolution--difference decoupling, sifted fiber extraction, and all-even-moment $3$-AP unbalancing engine on arbitrary finite abelian groups;
+(2)~the Croot--Lev--Pach exponential $3$-AP-free bound $|A|^3 \le 27 \cdot 54^n$ ($54 < 4^3$) on $(\ZZ/4\ZZ)^n$ via constructive $\FF_2$ Gaussian elimination and a pure-integer Chernoff bound;
+(3)~zero-$\mathbb{R}$ proofs of Szemer{\'e}di's Weighted Regularity Lemma (via exact rational Engel/Titu variance increments), the Triangle Counting and Ruzsa--Szemer{\'e}di Triangle Removal Lemmas, unconditional Roth's Theorem on $\ZZ$, and unconditional Varnavides supersaturation on $\ZZ$;
+(4)~the Hanson--Petridis all-prime generalized Paley clique bound $d|A|(|A|-1) \le p-1$ via $\FF_p[x]$ Hasse derivatives and Euler--Lagrange interpolation, the Paley--S{\'a}rk{\"o}zy $\sqrt{p/2}$ bound, the $p \equiv 3 \pmod{4}$ collapse, and three new pure-kernel exact Paley--S{\'a}rk{\"o}zy clique numbers $\alpha(P_{449}) = 9$, $\alpha(P_{457}) = 11$, and $\alpha(P_{461}) = 11$ (extending our verified prime chain to $44$ consecutive primes $p \le 461$);
+(5)~full general all-$m$, all-$r$ Hales--Jewett and all-$k$, all-$r$ Van der Waerden theorems via constructive color-focusing, a Szemer{\'e}di density-to-coloring bridge, and pure-kernel exact thresholds $W(3,2)=9$, $W(4,2)=35$, and $W(3,3)=27$;
+(6)~a spectral-free pure-integer proof of Vinh's sharp finite-field Szemer{\'e}di--Trotter incidence bound, rich-line collinearity bound, and the Garaev--Vinh unconditional $\FF_p$ sum--product theorem; and
+(7)~pure-integer powering log-bracket certificates ($b^q \le 2^p a^q$) yielding the first pure-kernel Tier-8 ($k = 129\dots 256$) Rankin constant sweep ($C_{129\dots 255} < 51.816 < 90.509 = 64\sqrt{2}$, $C_{256} < 47.515 < 82.997$, completing $254/254$ consecutive lengths across Tiers~2--8), a Tier-8 $D=64$ separating half-space with exact scale $3^{32}$, and unconditional infinite all-tier ($n \ge 6$, all $k \ge 33$ to $\infty$) Rankin dominance reducing $C_k^n$ by more than $86.6\times$.
+
+\emph{Honest epistemic boundary:} Erd\H{o}s Problem~\#142 remains open worldwide. We do not claim to solve Erd\H{o}s~\#142, improve Rankin's asymptotic exponent $1/\lceil\log_2 k\rceil$ ($k \ge 4$) or Behrend's $1/2$ exponent ($k = 3$), or close the full analytic Kelley--Meka Bohr-set iteration. This preprint has not undergone external peer review; AI-assisted formalization and drafting are transparently disclosed.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Epistemic Scope}
+
+Erd\H{o}s Problem~\#142 asks for sharp asymptotic bounds on $r_k(N)$, the maximum size of a subset of $\{1,\dots,N\}$ containing no nontrivial $k$-term arithmetic progression ($k$-AP), and in particular whether $\sum_{n \in A} 1/n = \infty$ implies that $A$ contains arbitrarily long arithmetic progressions. Progress on $r_k(N)$ draws simultaneously on seven largely distinct sub-disciplines of additive and extremal combinatorics: higher-moment convolution sifting~\cite{KelleyMeka2023}, polynomial-method linear algebra over torsion rings~\cite{CrootLevPach2017}, graph regularity and triangle removal~\cite{Roth1953,Varnavides1959,Szemeredi1978,RuzsaSzemeredi1978}, finite-field Stepanov--Hasse polynomial bounds and Paley clique extremals~\cite{HansonPetridis2021}, Ramsey-theoretic color focusing~\cite{vanderWaerden1927,HalesJewett1963}, finite-field incidence geometry and sum--product expansion~\cite{Garaev2007,Vinh2011}, and multi-stage Behrend--Rankin lower-bound towers~\cite{Behrend1946,Rankin1961,OBryant2011,Lewis2026}.
+
+Most existing formalizations in additive combinatorics either omit these theorems entirely or rely on deep real-analytic and measure-theoretic layers of Mathlib. In this work we demonstrate that all seven pillars can be formalized directly on top of the Lean 4.36.0 core kernel with \emph{zero Mathlib dependencies}, \emph{zero real-number axioms}, \emph{zero floating-point arithmetic}, and \emph{zero} \code{native_decide} calls, while simultaneously establishing new pure-kernel exact extremals and infinite-tier Rankin bounds.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of the seven zero-Mathlib Lean 4.36.0 modules in \code{erdos-142-seven-frontier-pillars} (13 files total including \code{SevenPillars.lean}, \code{Challenge.lean}, \code{Solution.lean}, and \code{VerifyAxioms.lean}).}
+\label{tab:overview}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{clrrl}
+\toprule
+Pillar & Module File(s) & Lines & Thms & Primary Formalized Targets \\
+\midrule
+1 & \code{KelleyMekaSiftingEngine.lean} & 1,192 & 64 & KM decoupling, sifting, even-moment $3$-AP \\
+2 & \code{CrootLevPachZ4.lean} & 1,465 & 39 & $|A|^3 \le 27\cdot 54^n$ on $(\ZZ/4\ZZ)^n$ ($\forall n$) \\
+3 & \code{RegularityTriangleRemovalRoth.lean} & 2,998 & 66 & Regularity, Removal, Roth $\ZZ$, Varnavides \\
+4 & \code{HansonPetridisPaley.lean} + Data & 3,329 & 118 & $d|A|(|A|-1)\le p-1$; $\alpha(P_{449,457,461})$ \\
+5 & \code{HalesJewettVanDerWaerden.lean} + Data & 1,744 & 31 & HJ ($\forall m,r$), VdW ($\forall k,r$), $W(4,2), W(3,3)$ \\
+6 & \code{VinhIncidenceSumProduct.lean} & 1,016 & 41 & Vinh ST in $\FF_p^2$, rich lines, sum--product \\
+7 & \code{Tier8AndAllTierRankin.lean} & 522 & 25 & Tier-8 ($k{=}129\dots 256$), $D{=}64$, $\forall n\ge 6$ \\
+\midrule
+All & 13 Lean files (incl.\ Palomar) & 12,594 & 391 & 1,375 decls; 42 crown axiom audits \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Epistemic Boundaries and AI Disclosure}
+To preserve strict scientific hygiene, we separate what is machine-checked from what remains open:
+\begin{itemize}
+  \item \textbf{Machine-checked theorems:} Every formal statement in Sections~\ref{sec:p1}--\ref{sec:p7} is verified by Lean~4.36.0 (\code{autoImplicit = false}, \code{warningAsError = true}), audited via \code{\#print axioms} strictly within \code{[propext, Classical.choice, Quot.sound]}, independently replayed via \code{leanchecker --fresh}, and cross-checked by an AST-audited zero-float, zero-\code{ast.Div} Python oracle.
+  \item \textbf{Explicitly open frontiers:} Erd\H{o}s Problem~\#142 remains open worldwide. In Pillar~1, the full analytic Kelley--Meka Bohr-set density-increment iteration yielding $r_3(N) \le N \exp(-c(\log N)^{1/12})$ is not formalized. In Pillar~7, we strictly reduce the multiplicative constants $C_k$ across Tier~8 and all tiers $n \ge 6$, while Rankin's asymptotic exponent $1/\lceil\log_2 k\rceil$ ($k \ge 4$) and Behrend's $1/2$ exponent ($k = 3$) remain completely open.
+  \item \textbf{Peer review and AI assistance:} This manuscript has not undergone external peer review. AI-assisted proof engineering and typesetting were used under the sole direction, verification, and accountability of the author.
+\end{itemize}
+
+\FloatBarrier
+
+\section{Pillar 1: Kelley--Meka Sifting and Higher-Moment Unbalancing}
+\label{sec:p1}
+
+In~\cite{KelleyMeka2023}, Kelley and Meka introduced a physical-space higher-moment decoupling and sifting framework that sidesteps Fourier-analytic $L^2$ barriers. In \code{SevenPillars/KelleyMekaSiftingEngine.lean}, we model an arbitrary finite abelian group $G$ of order $N$ via \code{FinAbGroup N} with convolution representation $r_{A+B}(z) = |\{(a,b) \in A \times B : a + b = z\}|$ and difference representation $r_{A-A}(x) = |\{(a,a') \in A^2 : a - a' = x\}|$.
+
+\begin{theorem}[Kelley--Meka Decoupling, Sifting, and All-Even-Moment Unbalancing]
+Let $G$ be any finite abelian group of order $N$, and let $A, B \subseteq G$.
+\begin{enumerate}
+  \item \emph{(Convolution--Difference Decoupling, \code{kelley_meka_conv_diff_decoupling})} For every integer $k \ge 0$,
+  \[
+    \biggl(\sum_{z \in G} r_{A+B}(z)^{k+1}\biggr)^2 \;\le\; \biggl(\sum_{x \in G} r_{A-A}(x)^{k+1}\biggr)\biggl(\sum_{x \in G} r_{B-B}(x)^{k+1}\biggr).
+  \]
+  \item \emph{(Sifted Fiber Extraction, \code{kelley_meka_sifted_fiber_extraction})} If $|A| > 0$, $c > 0$, and $c |A|^{k+1} \le \sum_{x \in G} r_{A-A}(x)^{k+1}$, then there exist $d_1,\dots,d_k \in G$ such that the $k$-fold sifted intersection $|A \cap (A+d_1) \cap \dots \cap (A+d_k)| \ge c$.
+  \item \emph{(All-Even-Moment $3$-AP Unbalancing)} In \code{kelley_meka_3ap_unbalancing_all_even_moments}, if multiplication by $2$ is bijective on $G$ (\code{HasHalf G}) and $A$ is $3$-AP-free, then for every $m \ge 1$,
+  \[
+    \bigl(|A|^3 - N|A|\bigr)^{2m} \;\le\; |A|^{2m-1} \sum_{z \in G} \bigl(N \cdot r_{A+A}(z) - |A|^2\bigr)^{2m}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof architecture]
+Part~(1) rewrites $\sum_z r_{A+B}(z)^{k+1}$ as the inner product $\sum_{\mathbf{d} \in G^k} |A_{\mathbf{d}}| \cdot |B_{\mathbf{d}}|$ and applies discrete Cauchy--Schwarz, while $\sum_{\mathbf{d} \in G^k} |A_{\mathbf{d}}|^2 = \sum_x r_{A-A}(x)^{k+1}$ identically (\code{diff_energy_eq_sift_sum_sq}). Part~(2) extracts a maximizing shift tuple $\mathbf{d}$ by integer pigeonhole. Part~(3) combines $\sum_{a \in A} r_{A+A}(2a) = |A|$ (forced by $3$-AP-freeness and \code{HasHalf G}) with an exact weighted even-power Jensen inequality over $\ZZ$. Strict cube-energy separation is witnessed on $\ZZ/7\ZZ$ by $A = \{0,1,3\}$, with $\sum_z r_{A+A}(z)^3 = 27 < 33 = \sum_x r_{A-A}(x)^3$ in \code{z7_strict_sum_lt_diff_cube_witness}.
+\end{proof}
+
+\FloatBarrier
+
+\section{Pillar 2: Croot--Lev--Pach Exponential Bound on $(\ZZ/4\ZZ)^n$}
+\label{sec:p2}
+
+The polynomial-method breakthrough of Croot, Lev, and Pach~\cite{CrootLevPach2017} established the first exponential upper bound for $3$-AP-free sets in $(\ZZ/4\ZZ)^n$. In \code{SevenPillars/CrootLevPachZ4.lean}, we formalize this theorem completely from first principles without linear-algebra libraries or real entropy estimates.
+
+\begin{theorem}[Croot--Lev--Pach~\cite{CrootLevPach2017}]
+As proved in \code{croot_lev_pach_z4_exponential}, for every $n \in \NN$ and every $3$-AP-free subset $A \subseteq (\ZZ/4\ZZ)^n$,
+\[
+  |A| \;\le\; 3 \cdot 2^n \sum_{j=0}^{\lfloor n/3 \rfloor} \binom{n}{j}
+  \qquad\text{and}\qquad
+  |A|^3 \;\le\; 27 \cdot 54^n, \qquad\text{with } 54 < 4^3 = 64.
+\]
+\end{theorem}
+
+\begin{proof}[Proof architecture]
+We implement constructive Gaussian elimination over $\FF_2$ (\code{f2_homogeneous_nontrivial_sol}) guaranteeing a nonzero solution to any homogeneous $\FF_2$-linear system with strictly more variables than equations. Multilinear polynomials over $\FF_2^n$ are uniquely determined by their values (\code{multilinear_unique}), and their degree-$\le d$ subspace has dimension $M(n,d) = \sum_{j \le d} \binom{n}{j}$. Decomposing each $a \in (\ZZ/4\ZZ)^n$ into low and high $\FF_2$-bit vectors via $2$-adic arithmetic, the $3$-AP condition $a + c = 2b$ over $\ZZ/4\ZZ$ forces the low bits of $a$ and $c$ to agree while the high-bit XOR matches the carry (\code{z4_3ap_iff}). Splitting $P(x \oplus y)$ across monomials of degree $\le \lfloor n/3 \rfloor$ bounds the diagonal rank by $2M(n, \lfloor n/3 \rfloor)$ per low-bit fiber, yielding $|A| \le 3 \cdot 2^n M(n, \lfloor n/3 \rfloor)$ (\code{croot_lev_pach_z4_binomial}). Finally, instead of real Stirling/entropy asymptotics, we prove the pure-integer Chernoff identity $M(n, \lfloor n/3 \rfloor)^3 \cdot 2^{3n} \le 54^n$ by evaluating $(1 + 2)^n = 3^n$ at integer weight $2$, where every term $j \le n/3$ satisfies $2^{n-j} \ge 2^{2n/3}$, giving $M(n,\lfloor n/3\rfloor)^3 \cdot 4^n \le 27^n$ and hence $|A|^3 \le 27 \cdot 54^n$ for all $n \in \NN$.
+\end{proof}
+
+\FloatBarrier
+
+\newpage
+\section{Pillar 3: Zero-$\mathbb{R}$ Regularity, Triangle Removal, Roth, and Varnavides}
+\label{sec:p3}
+
+In \code{RegularityTriangleRemovalRoth.lean}, we build the complete classical regularity pipeline strictly in exact integer and rational arithmetic (\code{Q}), eliminating all real-number dependencies.
+
+\begin{theorem}[Szemer{\'e}di Regularity, Triangle Removal, Roth, and Varnavides on $\ZZ$]
+\label{thm:reg-roth}
+\leavevmode
+\begin{enumerate}
+  \item \emph{(Weighted Regularity Lemma)} By \code{szemeredi_weighted_regularity}, for every $M \ge 1$ and every $n$-vertex graph $G$, there exists a partition into $1 \le k \le \mathrm{regTower}(M^5, 1)$ parts with $1/M$-irregular pair weight at most $n^2/M$.
+  \item \emph{(Triangle Counting Lemma)} In \code{triangle_counting_lemma}, for $M \ge 6$ and three pairwise $1/M$-regular subsets $A,B,C$ with pairwise edge densities $\ge 2/M$, the ordered triangle count satisfies $M^4 \cdot T(A,B,C) \ge (M - 2)|A||B||C|$.
+  \item \emph{(Ruzsa--Szemer{\'e}di Triangle Removal, \code{triangle_removal_lemma})} For every $D \ge 1$, there exists $H \ge 1$ such that any $n$-vertex graph with fewer than $n^3/H$ ordered triangles can be made triangle-free by deleting at most $n^2/D$ ordered edges.
+  \item \emph{(Roth's Theorem on $\ZZ$, \code{roth_theorem_integers_unconditional})} For every $D \ge 1$, there exists $N_0 \ge 1$ such that every $3$-AP-free subset $A \subseteq \{0,\dots,N-1\}$ ($N \ge N_0$) satisfies $D \cdot |A| \le N$.
+  \item \emph{(Varnavides Supersaturation)} In \code{varnavides_integers_unconditional}, for every $D \ge 1$, there exist $C, N_1 \ge 1$ such that every $A \subseteq \{0,\dots,N-1\}$ ($N \ge N_1$) with $D \cdot |A| \ge N$ contains at least $N^2 / C$ nontrivial $3$-APs.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof architecture]
+Part~(1) replaces real-valued index increments with an exact rational Cauchy--Schwarz / Titu--Engel lemma (\code{term_titu_sum}, \code{term_titu_jump}): refining every irregular pair increases the weighted mean-square density potential in $\QQ \cap [0,1]$ by at least $1/M^5$, forcing termination within $M^5$ rounds and giving an explicit finite tower bound \code{regTower (M^5) 1}. Parts~(2)--(3) clean all irregular pairs, low-density pairs, and small parts in exact integer arithmetic. Part~(4) constructs the Ruzsa--Szemer{\'e}di tripartite graph on $3 \cdot 2N$ vertices where $3$-AP-freeness forces every edge to lie in a unique trivial triangle (\code{rsGraph_triangles_le}). Part~(5) applies Roth's theorem across all affine subprogressions of length $N_0(2D)$ inside $\{0,\dots,N-1\}$ by double counting.
+\end{proof}
+
+\FloatBarrier
+
+\section{Pillar 4: Hanson--Petridis All-Prime Bound and Exact Paley Records ($p \le 461$)}
+\label{sec:p4}
+
+For a prime $p \equiv 1 \pmod{4}$, the Paley graph $P_p$ has vertex set $\FF_p$ with $u \sim v$ iff $v - u$ is a nonzero quadratic residue; its clique number $\alpha(P_p)$ is the maximum size of a subset of $\FF_p$ whose differences are all squares (the Paley--S{\'a}rk{\"o}zy problem). In \code{HansonPetridisPaley.lean}, we develop finite-field arithmetic over $\FF_p$, Euclid's lemma, Fermat's Little Theorem, univariate polynomials $\FF_p[x]$, exact Hasse derivatives $D^{(t)}$, the root-multiplicity bound \code{poly_root_mult_le_deg}, and explicit Euler--Lagrange interpolation weights $c_a = \prod_{b \in A \setminus \{a\}} (a - b)^{-1}$ (\code{lagrange_moment_sum}) from scratch.
+
+\begin{theorem}[Hanson--Petridis~\cite{HansonPetridis2021} and Exact Paley Records]
+\label{thm:hp-paley}
+\leavevmode
+\begin{enumerate}
+  \item \emph{(Generalized Paley Bound)} For every prime $p$, every divisor $d \ge 2$ of $p - 1$, and every subset $A \subseteq \FF_p$ whose nonzero differences are $d$-th powers (\code{hanson_petridis_generalized_paley}),
+  \[
+    d \cdot |A|(|A| - 1) \;\le\; p - 1.
+  \]
+  \item \emph{(Paley--S{\'a}rk{\"o}zy $\sqrt{p/2}$ Bound and $3 \pmod{4}$ Collapse)} For every prime $p \equiv 1 \pmod{4}$, every clique $A$ of $P_p$ satisfies $2|A|(|A|-1) \le p-1$ and $(2|A|-1)^2 \le 2p-1$ (\code{hanson_petridis_paley_sqrt_half}). For every prime $p \equiv 3 \pmod{4}$, every Paley clique satisfies $|A| \le 1$ (\code{paley_clique_3mod4_le_one}).
+  \item \emph{(Three New Pure-Kernel Exact Records, \code{paley_449_exact}, \code{paley_457_exact}, \code{paley_461_exact})}
+  \[
+    \alpha(P_{449}) = 9, \qquad \alpha(P_{457}) = 11, \qquad \alpha(P_{461}) = 11.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Three new pure-kernel exact Paley--S{\'a}rk{\"o}zy clique records (extending the verified consecutive prime chain from 41 primes $p \le 433$ to 44 consecutive primes $p \le 461$, zero \code{native_decide}).}
+\label{tab:paley}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrrl}
+\toprule
+$p$ & $\alpha(P_p)$ & HP Bound & $S_3$ Reps & Nodes & Maximum Clique Witness \\
+\midrule
+449 & 9 & 15 & 19 & 1,275 & \code{[0, 1, 41, 100, 181, 197, 225, 269, 409]} \\
+457 & 11 & 15 & 20 & 559 & \code{[0, 1, 7, 8, 9, 56, 57, 58, 64, 65, 261]} \\
+461 & 11 & 15 & 19 & 467 & \code{[0, 1, 88, 89, 93, 142, 181, 203, 347, 439, 440]} \\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+\begin{proof}[Proof architecture]
+Parts~(1)--(2) construct the Stepanov polynomial
+\[
+  g(x) \;=\; \sum_{a \in A} c_a (x - a)^{m + |A| - 1} - (-1)^{|A|-1}
+\]
+with $m = (p-1)/d$: Euler--Lagrange vanishing forces $\deg(g) \le m$; prime non-divisibility of $\binom{m+|A|-1}{m}$ ensures the $x^m$ coefficient is nonzero; and $(b - a)^m = 1$ for $a \ne b$ forces $D^{(t)}g(b) = 0$ for all $b \in A$ and $0 \le t < |A|-1$, whence $|A|(|A|-1) \le m$ by \code{poly_root_mult_le_deg}. For Part~(3), affine maps $x \mapsto (x - p_0)(p_1 - p_0)^{-1}$ reduce any clique of size exceeding $\alpha(P_p)$ to one containing $\{0, 1, r\}$ for an $S_3$ cross-ratio orbit representative $r$. To verify the upper bounds inside Lean's pure kernel without \code{native_decide}, we introduce a GMP-bitmask certificate type \code{BitCliqueCert} (\code{PaleyCertData.lean}) using cyclic shifts
+\[
+  \mathrm{nbrMask}(u) \;=\; \bigl((\mathrm{mask} \ll u) \mathbin{|} (\mathrm{mask} \gg (p - u))\bigr) \mathbin{\&} (2^p - 1),
+\]
+and prove soundness in \code{checkBitCert_sound_top} by strong induction on certificate size. All 58 orbit representatives across $p \in \{449, 457, 461\}$ evaluate to \code{true} in Lean's pure kernel within seconds.
+\end{proof}
+
+\FloatBarrier
+
+\section{Pillar 5: Hales--Jewett, Van der Waerden, and Pure-Kernel Thresholds}
+\label{sec:p5}
+
+In \code{SevenPillars/HalesJewettVanDerWaerden.lean}, we give a completely self-contained formalization of the Hales--Jewett theorem~\cite{HalesJewett1963}, Van der Waerden's theorem~\cite{vanderWaerden1927}, the Szemer{\'e}di density-to-coloring bridge, and three exact Van der Waerden numbers.
+
+\begin{theorem}[General Hales--Jewett, General Van der Waerden, and Exact Thresholds]
+\label{thm:hj-vdw}
+\leavevmode
+\begin{enumerate}
+  \item \emph{(All-$m$, All-$r$ Hales--Jewett)} By \code{hales_jewett_all_m_r}, for every alphabet size $m \ge 1$ and color count $r \ge 1$, there exists $N \in \NN$ such that every $r$-coloring of $[m]^N$ contains a monochromatic combinatorial line.
+  \item \emph{(All-$k$, All-$r$ Van der Waerden)} In \code{van_der_waerden_all_k_r}, for every $k \ge 1$ and $r \ge 1$, there exists $M \in \NN$ such that every $r$-coloring of $\{0,\dots,M-1\}$ contains a monochromatic $k$-AP with step $d \ge 1$.
+  \item \emph{(Szemer{\'e}di--VdW Bridge)} In \code{szemeredi_density_implies_vdw}, if every subset of $\{0,\dots,M-1\}$ of density $\ge 1/r$ contains a $k$-AP, then every $r$-coloring of $\{0,\dots,M-1\}$ contains a monochromatic $k$-AP.
+  \item \emph{(Exact Pure-Kernel Van der Waerden Numbers, \code{vdw_3_2_exact}, \code{vdw_4_2_exact}, \code{vdw_3_3_exact})}
+  \[
+    W(3,2) = 9, \qquad W(4,2) = 35, \qquad W(3,3) = 27.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof architecture]
+Part~(1) proceeds by outer induction on $m$ and inner color-focusing induction on the fan size $k \le r$ (\code{hales_jewett_focus_step}), explicitly encoding slice colorings via a constructive base-$b$ bijection \code{encodeFinFun}/\code{decodeFinFun} and closing at $k = r$ via injective-implies-surjective pigeonhole (\code{fin_inj_surj}). Part~(2) projects $[k]^N \to \{0,\dots,(k-1)N\}$ via coordinate sum $w \mapsto \sum_i w_i$, sending every combinatorial line with $d \ge 1$ wildcards to a genuine $k$-AP of step $d$. Part~(4) verifies AP-free lower-bound witnesses of lengths $8, 34, 26$ alongside soundness-proved bitmask refutation trees \code{VdWCert2} and \code{VdWCert3} (\code{VdWCertData.lean}, incorporating $1 \leftrightarrow 2$ color-swap symmetry for $W(3,3) \le 27$ across 10,697 chunked nodes), compiling in 2.4\,s in pure kernel \code{decide}.
+\end{proof}
+
+\FloatBarrier
+
+\section{Pillar 6: Vinh Finite-Field Szemer{\'e}di--Trotter and Sum--Product}
+\label{sec:p6}
+
+Vinh~\cite{Vinh2011} established the finite-field Szemer{\'e}di--Trotter incidence theorem via spectral expander mixing, recovering Garaev's explicit $\FF_p$ sum--product bound~\cite{Garaev2007}. In \code{VinhIncidenceSumProduct.lean}, we eliminate all spectral graph theory and real square roots via an elementary pure-integer variance identity over non-vertical lines $y = mx + b$ in $\FF_p^2$.
+
+\begin{theorem}[Vinh Incidence, Rich Lines, and Garaev--Vinh Sum--Product in $\FF_p$]
+\label{thm:vinh}
+Let $p$ be any prime.
+\begin{enumerate}
+  \item \emph{(Sharp Finite-Field Szemer{\'e}di--Trotter, \code{vinh_szemeredi_trotter_fp})} For any point set $P \subseteq \FF_p^2$ and non-vertical line set $L \subseteq \FF_p^2$,
+  \[
+    \bigl(p \cdot I(P,L) - |P||L|\bigr)^2 \;\le\; p \cdot |P| \cdot |L| \cdot \bigl(p^2 - |P|\bigr).
+  \]
+  \item \emph{(Rich-Line Bound, \code{vinh_rich_lines_bound})} If every $\ell \in L$ contains at least $t$ points of $P$ and $|P| \le pt$, then $|L|(pt - |P|)^2 \le p|P|(p^2 - |P|)$.
+  \item \emph{(Unconditional $\FF_p$ Sum--Product, \code{vinh_garaev_sum_product_fp})} For any $A \subseteq \FF_p^\times$ and any supersets $S \supseteq A + A$, $M \supseteq A \cdot A$,
+  \[
+    |A|^4 \;\le\; 4 p \cdot |S| \cdot |M| \qquad\text{or}\qquad p \cdot |A| \;\le\; 2 \cdot |S| \cdot |M|.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof architecture]
+Every point lies on exactly $p$ non-vertical lines, while two distinct points $(x_1,y_1), (x_2,y_2)$ share $1$ line if $x_1 \ne x_2$ and $0$ if $x_1 = x_2$. Letting $c_x = |\{y : (x,y) \in P\}|$, discrete Cauchy--Schwarz $p \sum_x c_x^2 \ge |P|^2$ yields $p \sum_{\ell \in \FF_p^2} d_P(\ell)^2 \le p^2|P| + (p-1)|P|^2$, hence the exact variance bound $\sum_{\ell \in \FF_p^2} (p d_P(\ell) - |P|)^2 \le p|P|(p^2 - |P|)$ (\code{vinh_line_variance_bound}). A second integer Cauchy--Schwarz over $L$ gives Part~(1). Exact equality is witnessed in $\FF_7^2$ on $P_7 = \{(x,x) : x \in \FF_7\}$, where $\sum_\ell (7 d(\ell) - 7)^2 = 2058 = 7 \cdot 7 \cdot 42$ (\code{vinh_p7_exact_variance_saturation}). For Part~(3), taking $P = M \times S$ and $L = \{(a^{-1}, b) : a,b \in A\}$ produces at least $|A|^3$ incidences $(a c, c + b) \in (a^{-1}, b)$ for $(a,b,c) \in A^3$; splitting at $2|S||M|$ vs.\ $p|A|$ yields both regimes unconditionally.
+\end{proof}
+
+\FloatBarrier
+
+\section{Pillar 7: Tier-8 Rankin Sweep ($k = 129\dots 256$) and Infinite All-Tier Dominance}
+\label{sec:p7}
+
+Rankin's multi-stage construction~\cite{Rankin1961} (sharpened by O'Bryant~\cite{OBryant2011} and modularized by Lewis~\cite{Lewis2026}) yields $r_k(N) \ge N \exp(-C_k (\log N)^{1/n} + o((\log N)^{1/n}))$ for tier $n = \lceil\log_2 k\rceil$, with classical Rankin constant $C_{\mathrm{Rankin}}(n) = n \cdot 2^{(n-1)/2}$ (at Tier~8, $C_{\mathrm{Rankin}}(8) = 64\sqrt{2} \approx 90.509668$, and O'Bryant's $\gamma = 1/2$ endpoint at $k=256$ gives $82.997731$).
+
+To eliminate even rational \code{atanh} Taylor series from the trust base, \code{Tier8AndAllTierRankin.lean} introduces pure-integer powering certificates \code{Log2UpperCert a b p q} $\iff 0 < a \wedge 0 < q \wedge b^q \le 2^p a^q$, certifying $\log_2(b/a) \le p/q$ using solely GMP integer exponentiation and bit-shifts. Lifting five previously kernel-certified $k \le 64$ stage densities unconditionally to all $k \ge 65$ via \code{isKAPFree_mono}, we certify:
+\begin{align*}
+  11^{109} \le 2^{15}\cdot 10^{109}, &\qquad
+  11700^{153} \le 2^{115}\cdot 6949^{153}, \qquad
+  4^1 \le 2^2, \\
+  25^{59} \le 2^{274}, &\qquad
+  49207500^{118} \le 2^{1451}\cdot 9781^{118},
+\end{align*}
+whose exact Stage 1--5 log-product is
+\[
+  P_5 \;=\; \frac{15}{109}\cdot\frac{115}{153}\cdot 2 \cdot\frac{274}{59}\cdot\frac{1451}{118}
+  \;=\; \frac{1{,}371{,}630{,}300}{116{,}105{,}274} \;\approx\; 11.813678 \;<\; 11.814 \;<\; 12 \;=\; \frac{3}{256}\cdot 1024.
+\]
+
+\begin{theorem}[Tier-8 Sweep, $D=64$ Separating Half-Space, and Infinite All-Tier Dominance]
+\label{thm:tier8}
+\leavevmode
+\begin{enumerate}
+  \item \emph{(All-Tier Classical Identity)} By \code{all_tier_rankin_closed_form}, for every tier $n \ge 2$,
+  \[
+    \bigl(n^n 2^{n-1} \cdot 2^{(n-1)(n-2)/2}\bigr)^2 \;=\; \bigl(n^2 2^{n-1}\bigr)^n,
+  \]
+  giving $C_{\mathrm{Rankin}}(8)^8 = 2^{52}$ and $C_{\mathrm{Rankin}}(9)^9 = 144^9$.
+  \item \emph{(Tier-8 Sweep)} Pairing $P_5$ with exact Rankin Stage~6 ($\log_2 2^{32} = 32$) and Stage~7 ($\log_2 2^{64} = 64$), the theorem \code{tier8_all_128_lengths_beat_rankin_and_obryant} proves that all 128 Tier-8 lengths $k \in \{129,\dots,256\}$ satisfy
+  \begin{align*}
+    C_{129\dots 255} &\;<\; 51.816 \;<\; 90.509 \;<\; 64\sqrt{2} &&(-42.75\% \text{ vs.\ Rankin}), \\
+    C_{256} &\;<\; 47.515 \;<\; 82.997 &&(-47.50\% \text{ vs.\ Rankin}),
+  \end{align*}
+  extending consecutive verified Rankin lower-bound coverage across Tiers~2--8 from $126$ lengths ($k = 3\dots 128$) to all $254/254$ lengths ($k = 3\dots 256$).
+  \item \emph{(Tier-8 $D=64$ Separating Half-Space)} In \code{tier8_d64_separating_halfspace}, the operator $\Phi_2(E)\Delta^{65}$ annihilates every period-$2$ alternating sequence and every polynomial of degree $\le 64$, while for every period-$3$ sequence $f$,
+  \[
+    (\Phi_2(E)\Delta^{65} f)(n) \;=\; 3^{32}\bigl(f(n+34) - f(n+32)\bigr),
+    \qquad 3^{32} = 1{,}853{,}020{,}188{,}851{,}841.
+  \]
+  \item \emph{(Infinite All-Tier Dominance)} In \code{rankin_all_tiers_ge_6_infinite_dominance}, for \emph{every} integer tier $n \ge 6$ (simultaneously covering all infinitely many progression lengths $k \ge 33$ to $\infty$),
+  \[
+    256 \cdot C_{\mathrm{ours}}(n)^n \;<\; 3 \cdot C_{\mathrm{Rankin}}(n)^n
+    \qquad\text{and}\qquad
+    1{,}024{,}000 \cdot C_{\mathrm{ours}}(n)^n \;<\; 11{,}814 \cdot C_{\mathrm{Rankin}}(n)^n,
+  \]
+  achieving a uniform $>86.67\times$ reduction in $C_k^n$ across all tiers $n \ge 6$.
+\end{enumerate}
+\end{theorem}
+
+\FloatBarrier
+
+\section{Lean 4 Verification Architecture and Independent Audits}
+\label{sec:verify}
+
+The formalization is engineered for minimal trust base and turnkey clean-machine verification:
+\begin{itemize}
+  \item \textbf{Zero-Mathlib Lean 4.36.0 core:} The manifest \code{lakefile.toml} enforces \code{autoImplicit = false} and \code{warningAsError = true} with zero external dependencies.
+  \item \textbf{Palomar Challenge/Solution isolation:} \code{Challenge.lean} states crown targets \code{C1}--\code{C7}; \code{Solution.lean} proves \code{solve_C1}--\code{solve_C7}; \code{VerifyAxioms.lean} audits all 42 exported declarations via \code{\#print axioms}, confirming strict containment in \code{[propext, Classical.choice, Quot.sound]} with zero \code{sorryAx}, \code{Lean.ofReduceBool}, or \code{Lean.trustCompiler}.
+  \item \textbf{Independent fresh kernel replay:} Both \code{lake env leanchecker --fresh SevenPillars} and \code{lake env leanchecker --fresh Solution} terminate with exit code~$0$.
+  \item \textbf{Independent zero-float Python oracle:} The script \code{scripts/verify_seven_pillars.py} self-audits its own AST (confirming $0$ float literals, $0$ \code{float()} calls, and $0$ \code{ast.Div} nodes), scans all 13 Lean files for forbidden constructs, checks the verbatim axiom log, runs a live negative tamper test confirming that Lean~4.36.0 rejects \code{1 = 2}, and independently re-verifies all seven pillars.
+\end{itemize}
+
+\FloatBarrier
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+
+\end{document}

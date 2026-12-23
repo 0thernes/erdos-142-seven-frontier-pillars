@@ -1,0 +1,52 @@
+'SevenPillars.KelleyMekaSifting.kelley_meka_conv_diff_decoupling' depends on axioms: [propext, Quot.sound]
+'SevenPillars.KelleyMekaSifting.kelley_meka_sifted_fiber_extraction' depends on axioms: [propext, Quot.sound]
+'SevenPillars.KelleyMekaSifting.kelley_meka_3ap_unbalancing_all_even_moments' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'SevenPillars.KelleyMekaSifting.z7_strict_sum_lt_diff_cube_witness' depends on axioms: [propext]
+'SevenPillars.CrootLevPachZ4.croot_lev_pach_z4_binomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenPillars.CrootLevPachZ4.croot_lev_pach_z4_exponential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenPillars.RegularityRoth.szemeredi_weighted_regularity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenPillars.RegularityRoth.triangle_counting_lemma' depends on axioms: [propext, Quot.sound]
+'SevenPillars.RegularityRoth.triangle_removal_lemma' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenPillars.RegularityRoth.roth_theorem_integers_unconditional' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'SevenPillars.RegularityRoth.varnavides_integers_unconditional' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'SevenPillars.HansonPetridis.hanson_petridis_generalized_paley' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'SevenPillars.HansonPetridis.hanson_petridis_paley_sqrt_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenPillars.HansonPetridis.paley_clique_3mod4_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenPillars.HansonPetridis.paley_449_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenPillars.HansonPetridis.paley_457_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenPillars.HansonPetridis.paley_461_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenPillars.HalesJewettVdW.hales_jewett_all_m_r' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenPillars.HalesJewettVdW.van_der_waerden_all_k_r' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenPillars.HalesJewettVdW.szemeredi_density_implies_vdw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenPillars.HalesJewettVdW.vdw_3_2_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenPillars.HalesJewettVdW.vdw_4_2_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenPillars.HalesJewettVdW.vdw_3_3_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenPillars.VinhIncidence.vinh_line_variance_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenPillars.VinhIncidence.vinh_szemeredi_trotter_fp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenPillars.VinhIncidence.vinh_garaev_sum_product_fp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenPillars.VinhIncidence.vinh_garaev_sum_product_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenPillars.VinhIncidence.vinh_rich_lines_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenPillars.VinhIncidence.vinh_p7_exact_variance_saturation' does not depend on any axioms
+'SevenPillars.VinhIncidence.sum_product_p11_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenPillars.Tier8AndAllTierRankin.stage1_to_5_log2_powering_certs' depends on axioms: [propext, Quot.sound]
+'SevenPillars.Tier8AndAllTierRankin.all_tier_rankin_closed_form' depends on axioms: [propext, Quot.sound]
+'SevenPillars.Tier8AndAllTierRankin.tier8_all_128_lengths_beat_rankin_and_obryant' does not depend on any axioms
+'SevenPillars.Tier8AndAllTierRankin.rankin_all_tiers_ge_6_infinite_dominance' depends on axioms: [propext, Quot.sound]
+'SevenPillars.Tier8AndAllTierRankin.tier8_d64_separating_halfspace' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Solution.solve_C1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Solution.solve_C2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Solution.solve_C3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Solution.solve_C4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Solution.solve_C5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Solution.solve_C6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Solution.solve_C7' depends on axioms: [propext, Classical.choice, Quot.sound]
