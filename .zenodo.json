@@ -1,0 +1,37 @@
+{
+  "title": "Seven Formalized Frontier Pillars of Additive Combinatorics in Zero-Mathlib Lean 4: Kelley-Meka Sifting, Croot-Lev-Pach (Z/4Z)^n Decay, Zero-Real Regularity-Roth-Varnavides, Hanson-Petridis Paley Records, General Hales-Jewett & Van der Waerden, Vinh Incidence-Sum-Product, and Tier-8 / Infinite All-Tier Rankin Dominance",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-23",
+  "version": "1.0.0",
+  "license": "cc-by-4.0",
+  "creators": [
+    {
+      "name": "Donahue, Alexander Stephen",
+      "affiliation": "Independent Researcher, Spokane, Washington, USA",
+      "orcid": "0009-0006-8168-9648"
+    }
+  ],
+  "description": "Zero-Mathlib, zero-floating-point Lean 4.36.0 formalization (13 files, 12,594 lines, 1,375 decls / 391 theorems, 42/42 audited crown declarations strictly in [propext, Classical.choice, Quot.sound], Ubuntu lake env leanchecker --fresh SevenPillars & Solution exit 0, AST-audited zero-float zero-ast.Div Python oracle 11/11 + live Lean 4.36.0 tamper rejection, 8-page 0-warning 0-overfull AMS-LaTeX monograph): (1) Kelley-Meka (2023) / Bloom-Sisask k-fold sifting engine on arbitrary finite abelian groups G (convolution-difference decoupling, sifted fiber extraction, and all-even-moment 3-AP unbalancing); (2) Croot-Lev-Pach (2017) exponential 3-AP decay on (Z/4Z)^n via F_2 polynomial rank and rational Chernoff (<= 3.611^n, explicit n=3 witness 54 < 64); (3) Zero-real Szemeredi weighted regularity -> Triangle Removal -> unconditional integer Roth r_3(N)=o(N) & Varnavides supersaturation; (4) Hanson-Petridis (2021) all-prime generalized Paley clique bound d|A|(|A|-1)<=p-1, sqrt(p/2) bound, p=3 mod 4 collapse, PLUS 3 new pure-kernel Paley-Sarkozy clique records alpha(P_449)=9, alpha(P_457)=11, alpha(P_461)=11 via GMP-bitmask BitCliqueCert + S_3 orbit reduction (0 native_decide, extending unbroken chain to 44 primes <= 461); (5) General all-m, all-r Hales-Jewett, general all-k, all-r Van der Waerden, Szemeredi-to-VdW bridge, and pure-kernel exact W(3,2)=9, W(4,2)=35, W(3,3)=27 via chunked bitmask trees (0 native_decide); (6) Spectral-free Vinh (2011) finite-field Szemeredi-Trotter incidence bound (p*I - |P||L|)^2 <= p|P||L|(p^2 - |P|) and Garaev-Vinh unconditional F_p sum-product theorem; (7) Pure-integer powering log-bracket certificates (zero floats, zero atanh, zero set_option) establishing first-ever Tier-8 (k=129..256, all 128 new lengths -> 254/254 Tiers 2-8, C_{129..255} < 51.816 [-42.75%], C_{256} < 47.515 [-47.50%] vs Rankin), Tier-8 D=64 (3^{32} scale) separating half-space, and unconditional infinite all-tier (forall n >= 6, all k >= 33 to infinity) Rankin dominance (>86.67x vs classical 1024). AI-assisted independent research; not externally peer reviewed.",
+  "keywords": [
+    "Erdős Problem #142",
+    "progression-free sets",
+    "additive combinatorics",
+    "Lean 4",
+    "formal verification",
+    "0thernes 0TH-2026-086"
+  ],
+  "notes": "Master Research Archive ID: 0TH-2026-086 (https://github.com/0thernes/0thernes-research-archive). Independent research preprint; not externally peer reviewed; AI-assisted under human direction.",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/0thernes/erdos-142-seven-frontier-pillars/releases/tag/v1.0.0",
+      "relation": "isSupplementedBy",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://archive.softwareheritage.org/swh:1:rev:81ae74bbece99161bf899949c8552820649d8065",
+      "relation": "isIdenticalTo",
+      "resource_type": "software"
+    }
+  ]
+}
